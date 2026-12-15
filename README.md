@@ -18,8 +18,8 @@ fútbol sala (pista FIFA 40 x 20 m). Usa [pitch-replay](https://github.com/Sujar
 
 ```powershell
 # Requiere uv: https://docs.astral.sh/uv/
-git clone https://github.com/ajbg0000/futsal-analista.git
-cd futsal-analista
+git clone https://github.com/ajbg0000/futsal-post-analista.git
+cd futsal-post-analista
 uv venv --python 3.12
 uv pip install -e ".[dev]"
 uv run pytest -q
