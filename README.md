@@ -11,7 +11,7 @@ fútbol sala (pista FIFA 40 x 20 m). Usa [pitch-replay](https://github.com/Sujar
 | 1 | Pista 40x20, puntos clave, corrección de lente, homografía con validación | Hecho |
 | 2 | Tracking en sala: equipos (CIELAB), balón (SAHI + Kalman) | Pendiente |
 | 3 | Eventos y métricas: pases, tiros, xG sala, pérdidas por zona, físicas, KDE | Pendiente |
-| 4 | Backend FastAPI + UI React | Pendiente |
+| 4 | Backend FastAPI + UI React | En curso: biblioteca y calibración por clic |
 | 5 | App de escritorio con Tauri | Pendiente |
 
 ## Instalación (Windows, Python 3.12)
@@ -28,7 +28,28 @@ uv run pytest -q
 Para usar la GPU (NVIDIA) en los hitos siguientes, instala PyTorch con CUDA
 según https://pytorch.org/get-started/locally/.
 
-## Calibrar un vídeo (hito 1)
+## Interfaz web (calibración por clic)
+
+```powershell
+uv run futsal serve --data data
+```
+
+Abre http://127.0.0.1:8765, añade el vídeo (subiéndolo o con su ruta en el
+disco) y entra en él:
+
+1. Busca un fotograma con la barra o con ←/→ (Mayús: saltos de 1 s).
+2. Elige un punto en el diagrama de la pista y haz clic donde está en la imagen.
+   Rueda para hacer zoom y botón derecho para mover. Al colocar 4 o más puntos,
+   la pista se dibuja encima (en cian) y ves el error en metros.
+3. Si la imagen está curvada (gran angular), en «Líneas rectas» marca 5-10
+   puntos sobre 3 o más líneas rectas de la pista.
+4. Con cámara móvil, repite en varios fotogramas clave (inicio de cada jugada y
+   cada 3-4 s si la cámara gira) y pulsa «Guardar calibración».
+
+Para abrirla desde el móvil o el portátil en tu red: `--host 0.0.0.0`.
+La UI ya compilada está en `web/dist`; para tocarla: `cd web && npm install && npm run dev`.
+
+## Calibrar desde la línea de comandos (hito 1)
 
 1. `uv run futsal court -o pista.png`: diagrama con el nombre de cada punto clave.
    Convención: banda cercana a la cámara abajo (+y), portería derecha en x = +20.

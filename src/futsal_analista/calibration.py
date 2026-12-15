@@ -208,7 +208,7 @@ def fit_court(
             if lens is None
             else "; revisa que cada punto esté en la marca correcta"
         )
-        raise CalibrationError(f"{exc}{hint}") from exc
+        raise CalibrationError(f"{_es(str(exc))}{hint}") from exc
     errors = np.linalg.norm(project(fit.H, img) - court_pts, axis=1)
     point_errors = {n: float(e) for n, e in zip(names, errors)}
     if math.isfinite(fit.residual_m) and fit.residual_m > max_error_m:
@@ -219,6 +219,25 @@ def fit_court(
             + ("" if lens is not None else " o corrige la distorsión de lente")
         )
     return CourtFit(fit.H, fit.residual_m, len(names), fit.n_inliers, point_errors, lens)
+
+
+_MESSAGES = {
+    "collinear or degenerate landmark basis": "puntos alineados o degenerados: hacen falta 4 "
+    "puntos sin 3 en la misma línea, ni en la imagen ni en la pista",
+    "degenerate inlier basis": "los puntos coherentes quedan alineados",
+    "insufficient inliers": "pocos puntos coherentes entre sí",
+    "ill-conditioned homography": "ajuste inestable (puntos demasiado juntos)",
+    "reflected homography": "ajuste reflejado: revisa izquierda/derecha y lejano/cercano",
+    "degenerate homography horizon": "el horizonte cruza los puntos: revisa lejano/cercano",
+    "degenerate homography": "homografía degenerada",
+}
+
+
+def _es(msg: str) -> str:
+    for en, es in _MESSAGES.items():
+        if msg.startswith(en):
+            return es + msg[len(en):]
+    return msg
 
 
 # ---------------------------------------------------------------- superposición

@@ -90,6 +90,14 @@ def cmd_check(args):
     return status
 
 
+def cmd_serve(args):
+    import uvicorn
+    from .api import create_app
+
+    print(f"Abriendo http://{args.host}:{args.port}  (datos en {Path(args.data).resolve()})")
+    uvicorn.run(create_app(args.data), host=args.host, port=args.port)
+
+
 def main(argv=None):
     p = argparse.ArgumentParser(prog="futsal", description="Análisis de fútbol sala")
     sub = p.add_subparsers(dest="cmd", required=True)
@@ -121,6 +129,13 @@ def main(argv=None):
     sp.add_argument("--estimate-lens", action="store_true",
                     help="Estima k1/k2 con las líneas rectas guardadas en la calibración")
     sp.set_defaults(func=cmd_check)
+
+    sp = sub.add_parser("serve", help="Arranca el backend y la interfaz web")
+    sp.add_argument("--data", default="data")
+    sp.add_argument("--host", default="127.0.0.1",
+                    help="0.0.0.0 para abrirlo desde otros dispositivos de tu red")
+    sp.add_argument("--port", type=int, default=8765)
+    sp.set_defaults(func=cmd_serve)
 
     args = p.parse_args(argv)
     return args.func(args) or 0
