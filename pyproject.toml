@@ -1,0 +1,31 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "futsal-analista"
+version = "0.1.0"
+description = "Análisis post-partido de fútbol sala (pista 40x20) sobre pitch-replay"
+requires-python = ">=3.11,<3.13"
+license = "MIT"
+readme = "README.md"
+dependencies = [
+    "pitch-replay @ git+https://github.com/Sujar-Henry/pitch-replay.git@ad04c016ee34b46ac389d6dbb6d4b2e926fe9077",
+    "numpy>=2",
+    "scipy>=1.15",
+    "opencv-python>=4.10,<5",
+    "matplotlib>=3.9",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8"]
+
+[project.scripts]
+futsal = "futsal_analista.cli:main"
+
+[tool.hatch.metadata]
+allow-direct-references = true
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src", "tests"]
